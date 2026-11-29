@@ -1,0 +1,146 @@
+rules_version = '2';
+// Firestore security rules for the shared Firebase project: Shubh Muhurat AND Dakshina.
+// The same file lives in both repos; keep them identical.
+// Paste this whole file into Firebase console → Firestore Database → Rules → Publish.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    // Super admin: can read everything, change nothing. Keep in sync with ADMIN_UIDS in config.js.
+    function isAdmin() { return signedIn() && request.auth.uid in ['Cppv2Hjl8PclYrx8vjIO1PwRtZI3']; }
+    function wedding(wid) { return get(/databases/$(database)/documents/weddings/$(wid)).data; }
+    function memberOf(wid) {
+      return signedIn() && exists(/databases/$(database)/documents/weddings/$(wid))
+        && request.auth.uid in wedding(wid).memberIds;
+    }
+
+    match /weddings/{wid} {
+      function isMember() { return signedIn() && request.auth.uid in resource.data.memberIds; }
+
+      // A signed-in person joining with the current invite code: may only add themself as an editor.
+      function joining() {
+        let before = resource.data;
+        let after = request.resource.data;
+        return signedIn()
+          && !(request.auth.uid in before.memberIds)
+          && after.diff(before).affectedKeys().hasOnly(['memberIds', 'members', 'joinAttempt'])
+          && after.joinAttempt == before.joinCode
+          && after.memberIds.hasAll(before.memberIds)
+          && after.memberIds.size() == before.memberIds.size() + 1
+          && request.auth.uid in after.memberIds
+          && after.members.diff(before.members).affectedKeys().hasOnly([request.auth.uid])
+          && after.members[request.auth.uid].role == 'editor';
+      }
+
+      allow read: if isMember() || isAdmin();
+      allow create: if signedIn()
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.memberIds == [request.auth.uid]
+        && request.resource.data.joinCode is string
+        && request.resource.data.joinCode.size() >= 8;
+      allow update: if (isMember()
+          && request.resource.data.ownerId == resource.data.ownerId
+          && resource.data.ownerId in request.resource.data.memberIds
+          && request.resource.data.joinCode is string
+          && request.resource.data.joinCode.size() >= 8)
+        || joining();
+      allow delete: if signedIn() && resource.data.ownerId == request.auth.uid;
+
+      // Planner data: family members only.
+      match /{col}/{id} {
+        allow read: if col in ['events', 'guests', 'vendors', 'tasks', 'payments', 'gifts', 'lenadena', 'photos'] && (memberOf(wid) || isAdmin());
+        allow write: if col in ['events', 'guests', 'vendors', 'tasks', 'payments', 'gifts', 'lenadena', 'photos'] && memberOf(wid);
+      }
+
+      // One document per invited guest, opened by the unguessable token in their RSVP link.
+      match /rsvp/{token} {
+        allow get: if true;
+        allow list: if memberOf(wid) || isAdmin();
+        allow create, delete: if memberOf(wid);
+        allow update: if memberOf(wid) || guestReply();
+
+        function guestReply() {
+          let d = request.resource.data;
+          return d.diff(resource.data).affectedKeys().hasOnly(['rsvp', 'count', 'food', 'note', 'respondedAt'])
+            && d.rsvp is map && d.rsvp.size() <= 40
+            && d.count is int && d.count >= 0 && d.count <= 50
+            && d.food in ['veg', 'jain', 'nonveg']
+            && d.note is string && d.note.size() <= 400
+            && d.respondedAt == request.time;
+        }
+      }
+    }
+
+    // One small profile per account, for the admin's user list.
+    match /users/{uid} {
+      allow get: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name', 'email', 'provider', 'createdAt', 'lastSeen']);
+      allow delete: if signedIn() && request.auth.uid == uid;
+    }
+
+    // Invite codes → wedding id. Readable one code at a time (no listing), so codes can't be enumerated.
+    match /invites/{code} {
+      allow get: if signedIn();
+      allow create: if request.resource.data.keys().hasOnly(['weddingId'])
+        && memberOf(request.resource.data.weddingId);
+      allow delete: if signedIn() && (!exists(/databases/$(database)/documents/weddings/$(resource.data.weddingId))
+        || memberOf(resource.data.weddingId));
+    }
+
+    // ================= Dakshina (fee tracking) =================
+    function dkBiz(bid) { return get(/databases/$(database)/documents/dk_biz/$(bid)).data; }
+    function dkMember(bid) {
+      return signedIn() && exists(/databases/$(database)/documents/dk_biz/$(bid))
+        && request.auth.uid in dkBiz(bid).memberIds;
+    }
+
+    match /dk_biz/{bid} {
+      function isMember() { return signedIn() && request.auth.uid in resource.data.memberIds; }
+      // Staff joining with the current code: may only add themself, as staff.
+      function joining() {
+        let before = resource.data;
+        let after = request.resource.data;
+        return signedIn()
+          && !(request.auth.uid in before.memberIds)
+          && after.diff(before).affectedKeys().hasOnly(['memberIds', 'team', 'joinAttempt'])
+          && after.joinAttempt == before.joinCode
+          && after.memberIds.hasAll(before.memberIds)
+          && after.memberIds.size() == before.memberIds.size() + 1
+          && request.auth.uid in after.memberIds
+          && after.team.diff(before.team).affectedKeys().hasOnly([request.auth.uid])
+          && after.team[request.auth.uid].role == 'staff';
+      }
+      allow read: if isMember() || isAdmin();
+      allow create: if signedIn()
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.memberIds == [request.auth.uid]
+        && request.resource.data.joinCode is string
+        && request.resource.data.joinCode.size() >= 8;
+      allow update: if (isMember()
+          && request.resource.data.ownerId == resource.data.ownerId
+          && resource.data.ownerId in request.resource.data.memberIds
+          && request.resource.data.joinCode is string
+          && request.resource.data.joinCode.size() >= 8
+          && (request.auth.uid == resource.data.ownerId
+              || !request.resource.data.diff(resource.data).affectedKeys().hasAny(['memberIds', 'team', 'ownerId', 'joinCode'])))
+        || joining();
+      allow delete: if signedIn() && resource.data.ownerId == request.auth.uid;
+
+      match /{col}/{id} {
+        allow read: if col in ['members', 'payments', 'logs'] && (dkMember(bid) || isAdmin());
+        allow write: if col in ['members', 'payments', 'logs'] && dkMember(bid);
+      }
+    }
+
+    // Staff codes → business id. Readable one code at a time, never listed.
+    match /dk_invites/{code} {
+      allow get: if signedIn();
+      allow create: if request.resource.data.keys().hasOnly(['bizId'])
+        && signedIn() && dkBiz(request.resource.data.bizId).ownerId == request.auth.uid;
+      allow delete: if signedIn() && (!exists(/databases/$(database)/documents/dk_biz/$(resource.data.bizId))
+        || dkBiz(resource.data.bizId).ownerId == request.auth.uid);
+    }
+  }
+}

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#18215a">
+<meta name="robots" content="noindex">
+<title>Pay by UPI · Dakshina</title>
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Mukta:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--neel:#18215a;--brass:#d4a23a;--brass2:#f2cf7a;--ink:#141a3a;--mute:#646a8a}
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;font:16px/1.5 Mukta,system-ui,sans-serif;color:var(--ink);background:radial-gradient(circle at 1px 1px,#ffffff14 1.2px,transparent 1.6px) 0 0/18px 18px,radial-gradient(130% 100% at 85% 0,#2a3a8f,var(--neel) 55%,#0d1440);display:grid;place-items:center;padding:20px}
+.card{background:#fffdf6;border-radius:24px;padding:24px 22px;width:min(100%,400px);text-align:center;box-shadow:0 20px 50px #0007;position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;inset:0 0 auto 0;height:8px;background:repeating-linear-gradient(90deg,var(--neel) 0 12px,var(--brass) 12px 24px)}
+.to{color:var(--mute);font-size:15px;margin-top:6px}
+h1{font-family:Fraunces,Georgia,serif;font-size:24px;margin:2px 0 0;line-height:1.15}
+.amt{font-family:Fraunces,Georgia,serif;font-size:46px;font-weight:700;margin:12px 0 2px;color:var(--neel)}
+.for{color:var(--mute);font-size:15px}
+#qr{margin:18px auto 6px;width:220px;height:220px;padding:10px;border-radius:16px;background:#fff;border:1px solid #e9dfc2}
+#qr svg{width:100%;height:100%;display:block}
+.upi{font-family:ui-monospace,monospace;font-size:15px;background:#f3efe4;border-radius:10px;padding:6px 10px;display:inline-block;margin-top:6px;word-break:break-all}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;border-radius:14px;border:0;font:700 17px Mukta,sans-serif;text-decoration:none;margin-top:14px;background:var(--brass);color:#1d1606}
+.btn.alt{background:#efeadb;color:var(--ink);min-height:46px;font-size:15px;margin-top:8px}
+.small{color:var(--mute);font-size:13px;margin-top:14px}
+.err{color:#b23422}
+</style>
+</head>
+<body>
+<main class="card" id="c"><p>Loading…</p></main>
+<script src="vendor/qrcode.js"></script>
+<script>
+(function () {
+  var p = new URLSearchParams(location.search);
+  var pa = (p.get('pa') || '').trim(), pn = p.get('pn') || '', am = p.get('am') || '', tn = p.get('tn') || '';
+  var c = document.getElementById('c');
+  var esc = function (s) { return String(s).replace(/[&<>"']/g, function (x) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[x]; }); };
+  if (!/^[\w.\-]{2,256}@[a-zA-Z][\w.\-]{1,64}$/.test(pa)) { c.innerHTML = '<h1>Payment link not valid</h1><p class="err">This link is missing a correct UPI ID. Please ask for a new one.</p>'; return; }
+  var amount = Number(am) > 0 ? Number(am).toFixed(2).replace(/\.00$/, '') : '';
+  var q = new URLSearchParams({ pa: pa, pn: pn, cu: 'INR' });
+  if (amount) q.set('am', Number(am).toFixed(2));
+  if (tn) q.set('tn', tn.slice(0, 50));
+  var upi = 'upi://pay?' + q.toString().replace(/\+/g, '%20');
+  var qr = qrcode(0, 'M'); qr.addData(upi); qr.make();
+  c.innerHTML = '<div class="to">Pay to</div><h1>' + esc(pn || pa) + '</h1>' +
+    (amount ? '<div class="amt">₹' + Number(amount).toLocaleString('en-IN') + '</div>' : '<div style="height:12px"></div>') +
+    (tn ? '<div class="for">' + esc(tn) + '</div>' : '') +
+    '<div id="qr" aria-label="UPI QR code">' + qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true }) + '</div>' +
+    '<div class="upi">' + esc(pa) + '</div>' +
+    '<a class="btn" href="' + esc(upi) + '">Pay with any UPI app</a>' +
+    '<button class="btn alt" id="copy">Copy UPI ID</button>' +
+    '<p class="small">On a phone, tap the button to open GPay, PhonePe, Paytm or BHIM with the amount filled in. On a computer, scan the QR code with your phone. After paying, please send the screenshot to the sender of this link.</p>' +
+    '<p class="small">Payment page by Dakshina. Money goes straight from your UPI app to the UPI ID above; Dakshina never handles it.</p>';
+  document.getElementById('copy').onclick = function () {
+    (navigator.clipboard ? navigator.clipboard.writeText(pa) : Promise.reject()).then(function () { this.textContent = 'Copied ✓'; }.bind(this), function () { prompt('UPI ID', pa); });
+  };
+})();
+</script>
+</body>
+</html>
