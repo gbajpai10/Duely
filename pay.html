@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#18215a">
 <meta name="robots" content="noindex">
-<title>Pay by UPI · Dakshina</title>
+<title>Pay by UPI · Duely</title>
 <link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Mukta:wght@400;600;700&display=swap" rel="stylesheet">
@@ -52,7 +52,7 @@ h1{font-family:Fraunces,Georgia,serif;font-size:24px;margin:2px 0 0;line-height:
     '<a class="btn" href="' + esc(upi) + '">Pay with any UPI app</a>' +
     '<button class="btn alt" id="copy">Copy UPI ID</button>' +
     '<p class="small">On a phone, tap the button to open GPay, PhonePe, Paytm or BHIM with the amount filled in. On a computer, scan the QR code with your phone. After paying, please send the screenshot to the sender of this link.</p>' +
-    '<p class="small">Payment page by Dakshina. Money goes straight from your UPI app to the UPI ID above; Dakshina never handles it.</p>';
+    '<p class="small">Payment page by Duely. Money goes straight from your UPI app to the UPI ID above; Duely never handles it.</p>';
   document.getElementById('copy').onclick = function () {
     (navigator.clipboard ? navigator.clipboard.writeText(pa) : Promise.reject()).then(function () { this.textContent = 'Copied ✓'; }.bind(this), function () { prompt('UPI ID', pa); });
   };

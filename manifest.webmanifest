@@ -1,6 +1,6 @@
 {
-  "name": "Dakshina — fee tracker",
-  "short_name": "Dakshina",
+  "name": "Duely — fee tracker",
+  "short_name": "Duely",
   "description": "Track fees for your gym, school, tuition or any business, with WhatsApp and SMS reminders.",
   "start_url": "./",
   "scope": "./",

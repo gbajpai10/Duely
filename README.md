@@ -1,10 +1,10 @@
-# Dakshina ₹
+# Duely ₹
 
-*दक्षिणा: fees, collected gracefully.*
+*Fees, duly collected.*
 
 A free, phone-first fee tracker for gyms, schools, tuition classes and any business that collects regular fees: dance, music, yoga, hostels, rent, society maintenance.
 
-Live app: **https://gbajpai10.github.io/Dakshina/**
+Live app: **https://gbajpai10.github.io/Duely/**
 
 ## What it does
 
@@ -29,7 +29,7 @@ The message templates in the app are written so they can be submitted as utility
 
 ## Setup (once)
 
-Dakshina shares the Firebase project used by Shubh Muhurat (`shubh-muhurat-c7c19`), with its own `dk_*` collections. Sign-in providers and the `gbajpai10.github.io` authorized domain are already set up there.
+Duely shares the Firebase project used by Shubh Muhurat (`shubh-muhurat-c7c19`), with its own `dk_*` collections. Sign-in providers and the `gbajpai10.github.io` authorized domain are already set up there.
 
 **Only one step is needed for sign-in / sync to work:** Firebase console → Firestore Database → **Rules** → replace everything with [`firestore.rules`](firestore.rules) → **Publish**. That file contains the rules for *both* apps (the same file is in the Shubh-Muhurat repo), so pasting it never breaks the other app.
 

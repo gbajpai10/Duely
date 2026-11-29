@@ -1,4 +1,4 @@
-// Dakshina — fee tracking for gyms, schools, tuition and any business.
+// Duely — fee tracking for gyms, schools, tuition and any business.
 import { createStore, firebase, uid, cloudErr } from './store.js';
 import { TEMPLATES, CYCLES, MESSAGE_KINDS, PLACEHOLDERS, CUSTOM_IDEAS } from './templates.js';
 
@@ -172,7 +172,7 @@ async function logSend(m, kind, via) {
 
 // ---------- rendering ----------
 function render() {
-  document.documentElement.dataset.theme = localStorage.getItem('dakshina.theme') || '';
+  document.documentElement.dataset.theme = localStorage.getItem('duely.theme') || '';
   if (!store.mode) { document.body.className = 'bare'; $app.innerHTML = landing(); return; }
   if (!store.ready) { document.body.className = 'bare'; $app.innerHTML = '<main><p style="color:var(--mute)">Opening your books…</p></main>'; return; }
   if (!store.biz) {
@@ -220,7 +220,7 @@ function home() {
   <div class="ring-wrap">${ring(pct)}<div><div class="k">Collected in ${mon}</div><div class="big num">${rs(s.paidMonth)}</div>
   <div class="of">of ${rs(s.expected)} expected</div>${s.paidToday ? `<div class="k" style="margin-top:6px">+${rs(s.paidToday)} today</div>` : ''}</div></div></header>
   <main>
-  ${store.members.length ? '' : `<div class="empty"><h3>Add your first ${esc(noun().toLowerCase())}</h3><p>Then Dakshina tracks their fee, reminds them on WhatsApp and gives them a receipt.</p><button class="btn" data-act="add-member">Add ${esc(noun().toLowerCase())}</button></div>`}
+  ${store.members.length ? '' : `<div class="empty"><h3>Add your first ${esc(noun().toLowerCase())}</h3><p>Then Duely tracks their fee, reminds them on WhatsApp and gives them a receipt.</p><button class="btn" data-act="add-member">Add ${esc(noun().toLowerCase())}</button></div>`}
   <div class="stats">
     <button class="stat late" data-act="filter" data-v="late"><b class="num">${short(s.lateAmt)}</b><small>Pending · ${s.lateN} late${s.lateN !== 1 ? '' : ''}</small></button>
     <button class="stat soon" data-act="filter" data-v="soon"><b class="num">${short(s.soonAmt)}</b><small>Due in ${remindDays()} days · ${s.soonN}</small></button>
@@ -356,23 +356,23 @@ function settings() {
   <div class="sec"><h2>Sync &amp; staff</h2>
    ${cloud ? `<div class="note">Signed in as <b>${esc(store.user?.email || store.user?.displayName)}</b>. Everything syncs live to every device and staff member.</div>
      <div class="list" style="margin-top:10px">${team.map(([id, t]) => `<div class="row"><span class="av">${esc(initials(t.name))}</span><span class="main"><span class="t" style="display:block;font-size:16px">${esc(t.name)}</span><span class="m" style="display:block">${t.role === 'owner' ? 'Owner' : 'Staff'}</span></span>${isOwner && t.role !== 'owner' ? `<button class="btn alt sm" data-act="rm-staff" data-id="${id}">Remove</button>` : ''}</div>`).join('')}</div>
-     <div class="note" style="margin-top:10px">Staff join code: <b class="num" style="font-size:20px;letter-spacing:.05em">${esc(b.joinCode)}</b><br>Staff open Dakshina, sign in, tap <b>Join with a code</b>. They can collect fees and send reminders.</div>
-     <div class="actions" style="margin-top:8px"><a class="wa" target="_blank" rel="noopener" href="${esc('https://wa.me/?text=' + encodeURIComponent(`Join ${b.name} on Dakshina to manage fees:\n${location.origin + location.pathname}\nCode: ${b.joinCode}`))}">Share code</a>${isOwner ? '<button class="btn alt sm" data-act="newcode">New code</button>' : ''}</div>`
+     <div class="note" style="margin-top:10px">Staff join code: <b class="num" style="font-size:20px;letter-spacing:.05em">${esc(b.joinCode)}</b><br>Staff open Duely, sign in, tap <b>Join with a code</b>. They can collect fees and send reminders.</div>
+     <div class="actions" style="margin-top:8px"><a class="wa" target="_blank" rel="noopener" href="${esc('https://wa.me/?text=' + encodeURIComponent(`Join ${b.name} on Duely to manage fees:\n${location.origin + location.pathname}\nCode: ${b.joinCode}`))}">Share code</a>${isOwner ? '<button class="btn alt sm" data-act="newcode">New code</button>' : ''}</div>`
     : `<div class="note"><b>Saved on this phone only.</b> Sign in to back it up, open it on any device and let staff collect fees too. Your data moves across with you.</div><button class="btn wide" style="margin-top:10px" data-act="signin">Sign in to sync</button>`}
   </div>
   <div class="sec"><h2>Data</h2><div class="actions"><button class="btn alt" data-act="backup">Download backup</button><label class="btn alt">Restore backup<input type="file" accept="application/json" data-act="restore" hidden></label></div></div>
-  <div class="sec"><h2>Look</h2><div class="chips">${['', 'light', 'dark'].map(t => `<button class="${(localStorage.getItem('dakshina.theme') || '') === t ? 'on' : ''}" data-act="theme" data-v="${t}">${t ? t[0].toUpperCase() + t.slice(1) : 'Match phone'}</button>`).join('')}</div></div>
+  <div class="sec"><h2>Look</h2><div class="chips">${['', 'light', 'dark'].map(t => `<button class="${(localStorage.getItem('duely.theme') || '') === t ? 'on' : ''}" data-act="theme" data-v="${t}">${t ? t[0].toUpperCase() + t.slice(1) : 'Match phone'}</button>`).join('')}</div></div>
   <div class="sec"><h2>Account</h2><div class="actions">${cloud ? '<button class="btn alt" data-act="signout">Sign out</button>' : '<button class="btn alt" data-act="leave-local">Switch to signed-in mode</button>'}
    ${isOwner ? '<button class="btn danger" data-act="del-biz">Delete this business</button>' : ''}</div></div>
-  <p class="foot">Dakshina · <a href="privacy.html">Privacy</a> · <a href="https://github.com/gbajpai10/Dakshina" target="_blank" rel="noopener">Source</a></p>
+  <p class="foot">Duely · <a href="privacy.html">Privacy</a> · <a href="https://github.com/gbajpai10/Duely" target="_blank" rel="noopener">Source</a></p>
   </main>`;
 }
 
 // ---------- landing & onboarding ----------
 function landing() {
-  return `<div class="land"><header class="hero"><div class="bar"><div class="brand"><i>₹</i>Dakshina</div></div>
+  return `<div class="land"><header class="hero"><div class="bar"><div class="brand"><i>₹</i>Duely</div></div>
   <div class="coin" aria-hidden="true">₹</div>
-  <h1>Dakshina<small>दक्षिणा · fees, collected gracefully</small></h1>
+  <h1>Duely<small>Fees, duly collected.</small></h1>
   <p class="lede">Track fees for your gym, school, tuition class or any business. Know who has paid, who hasn't, and remind them on WhatsApp in one tap.</p></header>
   <main style="flex:1">
    <div class="feat">
@@ -391,7 +391,7 @@ function landing() {
 
 function onboarding() {
   const t = TEMPLATES[draftTpl];
-  return `<div class="land"><header class="hero"><div class="bar"><div class="brand"><i>₹</i>Dakshina</div><span style="flex:1"></span>
+  return `<div class="land"><header class="hero"><div class="bar"><div class="brand"><i>₹</i>Duely</div><span style="flex:1"></span>
    ${store.mode === 'cloud' ? '<button class="ibtn" data-act="signout" aria-label="Sign out" style="width:auto;padding:0 14px;border-radius:99px;font-size:14px">Sign out</button>' : '<button class="ibtn" data-act="back-landing" aria-label="Back" style="width:auto;padding:0 14px;border-radius:99px;font-size:14px">Back</button>'}</div>
   <h1>Set up your business</h1><div class="sub">Pick a starting template. You can change everything later.</div></header>
   <main>${newBizForm(t)}
@@ -604,7 +604,7 @@ function sSignin() {
 function sQueue() {
   const list = sheet.list;
   const i = sheet.i || 0;
-  if (i >= list.length) return shell('All done 🎉', `<div class="empty"><h3>${sheet.sent} sent, ${sheet.skipped} skipped</h3><p>Dakshina will bring late payers back here every ${esc(biz().repeatDays ?? 3)} days until they pay.</p></div><button class="btn wide" style="margin-top:14px" data-act="close">Done</button>`);
+  if (i >= list.length) return shell('All done 🎉', `<div class="empty"><h3>${sheet.sent} sent, ${sheet.skipped} skipped</h3><p>Duely will bring late payers back here every ${esc(biz().repeatDays ?? 3)} days until they pay.</p></div><button class="btn wide" style="margin-top:14px" data-act="close">Done</button>`);
   const m = store.members.find(x => x.id === list[i]) || {};
   const d = due(m), kind = kindFor(d), text = fill(biz().messages?.[kind], m);
   return shell('Send reminders', `<div style="display:flex;justify-content:space-between;font-size:14px;color:var(--mute)"><span>${i + 1} of ${list.length}</span><span>${sheet.sent} sent</span></div>
@@ -629,8 +629,8 @@ const sBulk = () => shell('Paste a list', `<form data-form="bulk"><p style="marg
   <button class="btn wide" style="margin-top:14px">Add everyone</button></form>`);
 
 const sAutomation = () => shell('Fully automatic sending', `<div style="display:grid;gap:12px;font-size:15.5px">
-  <p style="margin:0">Right now Dakshina gets each message ready, with the right name and amount, and you tap <b>Send</b>. It costs nothing and goes out from your own WhatsApp, so people recognise the number and reply.</p>
-  <div class="note"><b>For messages that go out by themselves at 9 am, with no tap:</b><br>• <b>WhatsApp:</b> you need a WhatsApp Business API number (through Meta or a provider like Interakt, AiSensy or Wati) and Meta-approved templates. Meta charges per delivered message; fee reminders count as “utility” messages, which cost far less than marketing ones.<br>• <b>SMS:</b> India requires DLT registration of your sender ID and templates with a telecom operator, then a gateway such as MSG91 or Twilio.<br>• Dakshina would also need a small scheduled server job (Firebase Cloud Functions on the pay-as-you-go plan) to send each morning.</div>
+  <p style="margin:0">Right now Duely gets each message ready, with the right name and amount, and you tap <b>Send</b>. It costs nothing and goes out from your own WhatsApp, so people recognise the number and reply.</p>
+  <div class="note"><b>For messages that go out by themselves at 9 am, with no tap:</b><br>• <b>WhatsApp:</b> you need a WhatsApp Business API number (through Meta or a provider like Interakt, AiSensy or Wati) and Meta-approved templates. Meta charges per delivered message; fee reminders count as “utility” messages, which cost far less than marketing ones.<br>• <b>SMS:</b> India requires DLT registration of your sender ID and templates with a telecom operator, then a gateway such as MSG91 or Twilio.<br>• Duely would also need a small scheduled server job (Firebase Cloud Functions on the pay-as-you-go plan) to send each morning.</div>
   <p style="margin:0">This is the next thing to build once you choose a WhatsApp provider. The templates you write here can be reused for it.</p></div>`);
 
 // ---------- actions ----------
@@ -639,8 +639,8 @@ const actions = {
   filter: el => { filter = el.dataset.v; view = 'members'; closeSheet(); render(); },
   close: () => closeSheet(),
   scrim: () => closeSheet(),
-  'start-local': () => { localStorage.setItem('dakshina.mode', 'local'); store.useLocal(); },
-  'back-landing': () => { localStorage.removeItem('dakshina.mode'); store.mode = null; render(); },
+  'start-local': () => { localStorage.setItem('duely.mode', 'local'); store.useLocal(); },
+  'back-landing': () => { localStorage.removeItem('duely.mode'); store.mode = null; render(); },
   'leave-local': () => openSheet({ type: 'signin', form: true }),
   signin: () => openSheet({ type: 'signin', form: true }),
   'signin-toggle': () => { sheet.create = !sheet.create; renderSheet(); },
@@ -650,7 +650,7 @@ const actions = {
     if (!email) return toast('Type your email first');
     const f = await firebase(); await f.sendPasswordResetEmail(f.auth, email); toast('Password reset link sent to ' + email);
   }),
-  signout: safe(async () => { const f = await firebase(); await f.signOut(f.auth); localStorage.removeItem('dakshina.mode'); location.reload(); }),
+  signout: safe(async () => { const f = await firebase(); await f.signOut(f.auth); localStorage.removeItem('duely.mode'); location.reload(); }),
   tpl: el => { draftTpl = el.dataset.v; if (sheet?.type === 'newbiz') renderSheet(); else render(); },
   switch: () => openSheet({ type: 'switch' }),
   'open-biz': el => { store.open(el.dataset.id); view = 'home'; closeSheet(); },
@@ -701,11 +701,11 @@ const actions = {
   rmonth: el => { reportMonth = el.dataset.v; render(); },
   csv: el => downloadCsv(el.dataset.v),
   backup: () => {
-    const data = { app: 'dakshina', version: 1, exportedAt: new Date().toISOString(), biz: { ...biz() }, members: store.members, payments: store.payments, logs: store.logs };
+    const data = { app: 'duely', version: 1, exportedAt: new Date().toISOString(), biz: { ...biz() }, members: store.members, payments: store.payments, logs: store.logs };
     ['memberIds', 'team', 'joinCode', 'ownerId', 'joinAttempt'].forEach(k => delete data.biz[k]);
-    download(`dakshina-${slug(biz().name)}-${today()}.json`, JSON.stringify(data, null, 1), 'application/json');
+    download(`duely-${slug(biz().name)}-${today()}.json`, JSON.stringify(data, null, 1), 'application/json');
   },
-  theme: el => { localStorage.setItem('dakshina.theme', el.dataset.v); render(); },
+  theme: el => { localStorage.setItem('duely.theme', el.dataset.v); render(); },
   newcode: safe(async () => { await store.newJoinCode(); toast('New code made. The old one no longer works.'); }),
   'rm-staff': safe(async el => { if (confirm('Remove this staff member? They lose access straight away.')) await store.removeStaff(el.dataset.id); }),
   'del-biz': safe(async () => {
@@ -887,7 +887,7 @@ async function restore(file) {
   if (!file) return;
   try {
     const d = JSON.parse(await file.text());
-    if (d.app !== 'dakshina' || !d.biz) throw new Error('This is not a Dakshina backup file.');
+    if (d.app !== 'duely' || !d.biz) throw new Error('This is not a Duely backup file.');
     if (!confirm(`Restore “${d.biz.name}” with ${d.members.length} people and ${d.payments.length} payments as a new business?`)) return;
     const { id, createdAt, ...meta } = d.biz;
     const nid = await store.createBiz(meta, { members: d.members, payments: d.payments, logs: d.logs || [] });
@@ -897,7 +897,7 @@ async function restore(file) {
 
 // Move businesses kept on this phone into the signed-in account (once).
 async function migrateLocal() {
-  let raw; try { raw = JSON.parse(localStorage.getItem('dakshina.v1') || '{"biz":{}}'); } catch { return; }
+  let raw; try { raw = JSON.parse(localStorage.getItem('duely.v1') || '{"biz":{}}'); } catch { return; }
   const list = Object.values(raw.biz || {});
   if (!list.length) return;
   let first = null;
@@ -905,7 +905,7 @@ async function migrateLocal() {
     const { members = {}, payments = {}, logs = {}, id, createdAt, ...meta } = b;
     const nid = await store.createBiz(meta, { members: Object.values(members), payments: Object.values(payments), logs: Object.values(logs) });
     first = first || nid;
-    delete raw.biz[id]; localStorage.setItem('dakshina.v1', JSON.stringify(raw));
+    delete raw.biz[id]; localStorage.setItem('duely.v1', JSON.stringify(raw));
   }
   toast(`Moved ${list.length} business${list.length > 1 ? 'es' : ''} to your account ✓`);
   return first;
@@ -913,18 +913,18 @@ async function migrateLocal() {
 
 // ---------- boot ----------
 async function boot() {
-  const mode = localStorage.getItem('dakshina.mode');
+  const mode = localStorage.getItem('duely.mode');
   // Watch Firebase auth once cloud is in use (or the moment someone opens the sign-in sheet)
   const watchAuth = async () => {
     const f = await firebase();
     f.onAuthStateChanged(f.auth, async u => {
       if (u) {
-        const wasLocal = localStorage.getItem('dakshina.mode') !== 'cloud';
-        localStorage.setItem('dakshina.mode', 'cloud');
+        const wasLocal = localStorage.getItem('duely.mode') !== 'cloud';
+        localStorage.setItem('duely.mode', 'cloud');
         if (sheet?.type === 'signin') closeSheet();
         await store.useCloud(u);
         if (wasLocal) { try { const id = await migrateLocal(); if (id) store.open(id); } catch (e) { toast(cloudErr(e)); } }
-      } else if (localStorage.getItem('dakshina.mode') === 'cloud') { localStorage.removeItem('dakshina.mode'); store.mode = null; store.ready = false; render(); }
+      } else if (localStorage.getItem('duely.mode') === 'cloud') { localStorage.removeItem('duely.mode'); store.mode = null; store.ready = false; render(); }
     });
   };
   if (mode === 'cloud') {

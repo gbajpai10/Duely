@@ -1,4 +1,4 @@
-// Dakshina — starter templates for each kind of business.
+// Duely — starter templates for each kind of business.
 // Everything here is copied into a new business, so owners can change any of it later in Settings.
 
 export const CYCLES = {

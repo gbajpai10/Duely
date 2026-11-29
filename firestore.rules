@@ -1,5 +1,5 @@
 rules_version = '2';
-// Firestore security rules for the shared Firebase project: Shubh Muhurat AND Dakshina.
+// Firestore security rules for the shared Firebase project: Shubh Muhurat AND Duely.
 // The same file lives in both repos; keep them identical.
 // Paste this whole file into Firebase console → Firestore Database → Rules → Publish.
 service cloud.firestore {
@@ -89,7 +89,7 @@ service cloud.firestore {
         || memberOf(resource.data.weddingId));
     }
 
-    // ================= Dakshina (fee tracking) =================
+    // ================= Duely (fee tracking) =================
     function dkBiz(bid) { return get(/databases/$(database)/documents/dk_biz/$(bid)).data; }
     function dkMember(bid) {
       return signedIn() && exists(/databases/$(database)/documents/dk_biz/$(bid))

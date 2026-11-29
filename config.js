@@ -1,4 +1,4 @@
-// Firebase web app config. Dakshina shares the Firebase project that Shubh Muhurat uses
+// Firebase web app config. Duely shares the Firebase project that Shubh Muhurat uses
 // (its data lives in separate dk_* collections). These values are not secret:
 // access to data is controlled by firestore.rules.
 export const firebaseConfig = {

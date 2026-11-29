@@ -1,9 +1,9 @@
-// Dakshina — data layer. Two back-ends with the same shape:
+// Duely — data layer. Two back-ends with the same shape:
 //   local: everything in this browser's localStorage (no account needed)
 //   cloud: Firestore, shared live between the owner and their staff
 import { firebaseConfig } from './config.js';
 
-const LS_KEY = 'dakshina.v1';
+const LS_KEY = 'duely.v1';
 const SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
 export const COLS = ['members', 'payments', 'logs'];
 export const uid = (n = 20) => {
@@ -18,7 +18,7 @@ export async function firebase() {
   if (fb) return fb;
   const [app, auth, fs] = await Promise.all([
     import(SDK + 'firebase-app.js'), import(SDK + 'firebase-auth.js'), import(SDK + 'firebase-firestore.js')]);
-  const a = app.initializeApp(firebaseConfig, 'dakshina');
+  const a = app.initializeApp(firebaseConfig, 'duely');
   fb = { ...auth, ...fs, auth: auth.getAuth(a), db: fs.getFirestore(a) };
   return fb;
 }
@@ -70,7 +70,7 @@ export function createStore(onChange) {
     clearSubs();
     s.members = []; s.payments = []; s.logs = [];
     if (!bid) { s.biz = null; emit(); return; }
-    try { localStorage.setItem('dakshina.last.' + s.mode, bid); } catch {}
+    try { localStorage.setItem('duely.last.' + s.mode, bid); } catch {}
     if (s.mode === 'local') { s.biz = { id: bid }; localSnap(); emit(); return; }
     s.biz = s.bizList.find(b => b.id === bid) || null; emit();
     const f = await firebase();
@@ -80,7 +80,7 @@ export function createStore(onChange) {
       }, err => { s.error = cloudErr(err); emit(); }));
     }
   };
-  s.lastOpened = () => { try { return localStorage.getItem('dakshina.last.' + s.mode); } catch { return null; } };
+  s.lastOpened = () => { try { return localStorage.getItem('duely.last.' + s.mode); } catch { return null; } };
 
   s.createBiz = async (data, seed = {}) => {
     const id = uid();
@@ -206,7 +206,7 @@ const clean = o => JSON.parse(JSON.stringify(o)); // drop undefined values Fires
 
 export function cloudErr(err) {
   const c = err && err.code || '';
-  if (c.includes('permission-denied')) return 'The cloud database refused this. If you just set up Dakshina, publish the new firestore.rules in the Firebase console.';
+  if (c.includes('permission-denied')) return 'The cloud database refused this. If you just set up Duely, publish the new firestore.rules in the Firebase console.';
   if (c.includes('unavailable')) return 'You seem to be offline. Changes will sync when you reconnect.';
   return (err && err.message) || 'Something went wrong.';
 }
